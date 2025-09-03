@@ -1,8 +1,8 @@
 <?php
 
-namespace Medoo\Tests;
+namespace Jlibs\Tests;
 
-use Medoo\Medoo;
+use Jlibs\Medoo;
 use PHPUnit\Framework\TestCase;
 
 class MedooTestCase extends TestCase

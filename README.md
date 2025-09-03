@@ -63,7 +63,7 @@ $ composer update
 require 'vendor/autoload.php';
 
 // Import Medoo namespace
-use Medoo\Medoo;
+use Jlibs\Medoo;
 
 // Initialize database connection
 $database = new Medoo([

@@ -1,6 +1,6 @@
 <?php
 
-namespace Medoo\Tests;
+namespace Jlibs\Tests;
 
 /**
  * @coversDefaultClass \Medoo\Medoo
