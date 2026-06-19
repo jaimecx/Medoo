@@ -199,11 +199,18 @@ class Medoo
     protected $quotePattern = '"$1"';
 
     /**
+     * Regular expression pattern for valid identifiers.
+     *
+     * @var string
+     */
+    protected const IDENTIFIER_PATTERN = "[\p{L}_][\p{L}\p{N}@$#\-_]*";
+
+    /**
      * Regular expression pattern for valid table names.
      *
      * @var string
      */
-    protected const TABLE_PATTERN = "[\p{L}_][\p{L}\p{N}@$#\-_]*";
+    protected const TABLE_PATTERN = self::IDENTIFIER_PATTERN . "(\." . self::IDENTIFIER_PATTERN . ")?";
 
     /**
      * Regular expression pattern for valid column names.
@@ -773,6 +780,11 @@ class Medoo
     public function tableQuote(string $table): string
     {
         if (preg_match("/^" . $this::TABLE_PATTERN . "$/u", $table)) {
+            if (strpos($table, '.') !== false) {
+                $parts = explode('.', $table);
+                return '"' . $parts[0] . '"."' . $this->prefix . $parts[1] . '"';
+            }
+
             return '"' . $this->prefix . $table . '"';
         }
 
@@ -789,9 +801,21 @@ class Medoo
     public function columnQuote(string $column): string
     {
         if (preg_match("/^" . $this::TABLE_PATTERN . "(\.?" . $this::ALIAS_PATTERN . ")?$/u", $column)) {
-            return strpos($column, '.') !== false ?
-                '"' . $this->prefix . str_replace('.', '"."', $column) . '"' :
-                '"' . $column . '"';
+            if (strpos($column, '.') !== false) {
+                $parts = explode('.', $column);
+
+                if (count($parts) === 2) {
+                    return '"' . $this->prefix . $parts[0] . '"."' . $parts[1] . '"';
+                }
+
+                if (count($parts) === 3) {
+                    return '"' . $parts[0] . '"."' . $this->prefix . $parts[1] . '"."' . $parts[2] . '"';
+                }
+
+                return '"' . $this->prefix . str_replace('.', '"."', $column) . '"';
+            }
+
+            return '"' . $column . '"';
         }
 
         throw new InvalidArgumentException("Incorrect column name: {$column}.");
